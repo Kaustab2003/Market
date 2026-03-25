@@ -1,47 +1,75 @@
-# Data Science Analytics Intern Assignment - Primetrade.ai
+# 📈 Trader Performance vs Market Sentiment Analysis
 
-## Setting up the Environment
+![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
+![Jupyter Notebook](https://img.shields.io/badge/Jupyter-Notebook-orange.svg)
+![Streamlit](https://img.shields.io/badge/Streamlit-App-red.svg)
+![Machine Learning](https://img.shields.io/badge/Machine%20Learning-K--Means-brightgreen.svg)
 
-You can easily explore this analysis step-by-step using the provided Jupyter Notebook.
+## 📖 Overview
+This repository contains a comprehensive data science analysis exploring the relationship between broad market sentiment (Bitcoin Fear & Greed Index) and individual trader behavior/performance on the Hyperliquid platform. Built as a deliverable for the **Primetrade.ai** Data Science/Analytics Intern assignment.
 
-**Prerequisites**:
-- Python 3.8+
-- Requirements included in `requirements.txt`
+## ❓ Problem Statement
+**Objective**: Uncover quantitative patterns that can inform and improve smarter systematic trading strategies by analyzing how market sentiment affects execution behavior.
+Specifically answering:
+- Does performance (PnL, win rate, average sizing) differ between Fear vs. Greed regimes?
+- Do traders change their frequency and directional bias based on sentiment?
+- Can we cluster traders into specific behavioral archetypes (e.g., Scalpers vs. Infrequent traders) using Machine Learning?
 
-**Installation**:
-1. Clone this repository to your local machine.
-2. Open a terminal in the folder and run: 
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. **(Bonus Check) Launch the Interactive Dashboard**:
-   ```bash
-   streamlit run app.py
-   ```
-   *This loads a full exploratory web app encompassing charts, K-Means inferences, and live KPIs.*
+## 🛠️ Tools Used
+- **Python 3**: Core programming language.
+- **Pandas & NumPy**: Data ingestion, cleaning, transformation, and feature engineering.
+- **Scikit-Learn**: Implementing Unsupervised Machine Learning (`K-Means`) for behavioral trader segmentation.
+- **Matplotlib & Seaborn**: Static data visualization and distribution plots.
+- **Streamlit**: Building a responsive, interactive web dashboard showcasing real-time data metrics.
+- **Jupyter Notebook**: Primary environment for Exploratory Data Analysis (EDA) and model prototyping.
 
-4. **Review the Core Notebook**:
-   ```bash
-   jupyter notebook
-   ```
-4. Open `Trader_Analysis.ipynb` and run all cells sequentially. 
+## 📂 Project Structure
+```text
+Market/
+├── app.py                     # Streamlit Interactive Dashboard script
+├── analyze.py                 # Core Python execution script for terminal output
+├── Trader_Analysis.ipynb      # Main Jupyter Notebook with step-by-step EDA & ML
+├── fear_greed_index.csv       # Dataset 1: Daily Bitcoin Fear & Greed Index
+├── historical_data.csv        # Dataset 2: Hyperliquid Historical Trade Data (>211k rows)
+├── requirements.txt           # Python package dependencies
+└── README.md                  # Project documentation
+```
+
+## ⚙️ How to Use (Local Setup)
+
+**1. Clone the repository and install dependencies:**
+Ensure you have Python 3.8+ installed. 
+```bash
+git clone https://github.com/Kaustab2003/Market.git
+cd Market
+pip install -r requirements.txt
+```
+
+**2. Launch the Interactive Web Dashboard (Bonus Deliverable):**
+```bash
+streamlit run app.py
+```
+*This opens an interactive dashboard in your browser at `http://localhost:8501` featuring global KPIs, dynamic performance charts, and the clustering archetype matrix.*
+
+**3. Explore the Core Data Science Notebook:**
+```bash
+jupyter notebook
+```
+*Open `Trader_Analysis.ipynb` to view the comprehensive data preparation, feature engineering, and predictive modeling with line-by-line documentation.*
 
 ---
 
-## Short Write-up
+## 🧠 Methodology & Setup
+1. **Data Alignment**: Ingested >211k rows of historical Hyperliquid trades. Cleaned `IST` timestamp variances and mapped every trade strictly to daily sentiment classifications (Fear, Neutral, Greed) using inner joins.
+2. **Feature Engineering**: Built unified daily feature vectors grouping per-trader variables (`Daily_PnL`, `Win_Rate`, `Total_Longs`, `Total_Shorts`, `Avg_Trade_Size`). 
+3. **Behavioral Clustering (Bonus Model)**: Extracted lifetime PnL and trade frequencies to build an unsupervised **K-Means Classifier**. Standardized the feature matrices using `StandardScaler` to segment global traders into mathematically distinct behavioral archetypes (`Standard Retail`, `Heavy Scalper`, `Sizeable Whale`).
 
-### 1. Methodology
-- **Data Load & Preparation**: Imported the Hyperliquid Trade Data (211k rows) and the historical Crypto Fear & Greed index. Datestamps were unified into a daily index. 
-- **Feature Engineering**: Compiled daily statistical aggregates containing `Daily_PnL`, `Win_Rate`, `Avg_Trade_Size`, `Total_Trades`, and `LS_Ratio` (Long/Short ratio). Due to the explicit absence of numerical "Leverage", the `Avg_Trade_Size` serves as our primary sizing/risk proxy.
-- **Segmentation**: Classified broad market sentiment into **Fear**, **Greed**, and **Neutral** using substring masks. Traders were classified into groups such as **Frequent vs Infrequent** (>10 trades/day). 
-- **Bonus Modeling**: We achieved behavioral archetyping via **K-Means Clustering**, reducing trader multi-dimensional traits into 3 fundamental behaviors (Scalpers/HFT, Whales, Cautious Retail).
+## 📊 Key Insights
+1. **Divergent Profitability in Extremes**: `Win_Rate` and overall `Daily_PnL` hit their highest margin during **Greed** days ($\sim$ 38.6% vs 32.9% in Fear). This confirms that high liquidity and retail momentum are easier regimes to extract alpha.
+2. **Behavioral Scale-Down**: Average trade sizes paradoxically jump on fear days. The Long/Short ratio dramatically biases short during Fear. Retail capitulates, while whales execute massive discrete liquidations.
+3. **Algorithmic Resilience**: "Frequent" profiles (Scalpers/HFT) maintain a resilient $>38\%$ win rate regardless of sentiment dumps, whereas "Infrequent" (directional/casual) traders drop to a statistically negative return expectancy during Extreme Fear.
 
-### 2. Key Insights
-1. **Divergent Profitability in Extremes**: `Win_Rate` and overall `Daily_PnL` hit their highest margin during **Greed** days ($\sim$ 38.6% vs 32.9% in Fear). This implies the abundance of retail/liquidity leads to greater trend momentum exploitation.
-2. **Behavioral Scale-Down on Fear**: Average Trade Size surprisingly jumps on fear days, hinting at larger liquidation spikes or whale repositioning rather than regular user growth. However, Long/Short ratio dramatically biases short during Fear.
-3. **Frequent Scalpers Outperform the Macro**: "Frequent" traders maintain over a 38% win rate relatively unphased by heavy sentiment drops, whereas "Infrequent" (directional/casual) traders get chopped out when sentiment crashes to Extreme Fear (averaging negative PnL).
-
-### 3. Strategy Recommendations (Actionable Output)
-Based on quantitative evidence:
-- **Strategy Idea 1: The "Infrequent Pivot"**: Casual/Directional traders (those trading $\le$ 10 times a day) should have **hard-coded size reductions** by ~40% during 'Fear' classifications to preserve capital, as their win rates drop off a cliff edge (from >30% in Greed to 27% in Fear). 
-- **Strategy Idea 2: Scalper Volatility Amplification**: "Frequent" profiles actually witness stable win rates. A market-making/mean-reversion algorithmic setup should geometrically increase transaction frequency during 'Greed' days to exploit thicker spreads, capturing maximal volume. 
+## 💡 Actionable Strategy Output
+Based strictly on the quantitative analysis, here are the inferred systematic rules of thumb:
+- **Strategy Idea 1 - 'The Infrequent Pivot'**: Directional traders (executing $<10$ trades a day) must mathematically **hard-code size reductions by ~40%** during 'Fear' classifications to preserve capital, responding to their measured win-rate cliff edge.
+- **Strategy Idea 2 - 'Volatility Amplification'**: High-frequency algorithmic archetypes ('Heavy Scalpers' cluster) should be paramaterized to dynamically **increase trade execution frequency** during 'Greed' regimes. Expanding volatility and thicker retail order books inherently boost their baseline probability matrix without adding directional exposure risk.
